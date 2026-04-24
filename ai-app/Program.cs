@@ -1,9 +1,10 @@
 ﻿using ai_app;
 using System.Text;
 using System.Text.Json.Nodes;
-using System.Configuration;
 
 List<Dictionary<string, object>> messages = new List<Dictionary<string, object>>();
+
+string apiKey = ("Bearer " + File.ReadAllText("ApiKey.txt")).Trim();
 
 while (true)
 {
@@ -26,12 +27,14 @@ while (true)
         { "content", input }
     });
 
+    
+
     JsonObject jsonObject = new JsonObject
     {
         ["method"] = "POST",
         ["headers"] = new JsonObject
         {
-            ["Authorization"] = "Bearer "+ File.ReadAllText("ApiKey.txt").Trim(),
+            ["Authorization"] = apiKey, //idk if this one even does anything
             ["Content-Type"] = "application/json"
         },
         ["model"] = "nvidia/nemotron-3-super-120b-a12b:free",
@@ -62,18 +65,18 @@ while (true)
     {
         Content = new StringContent(jsonObject.ToJsonString(), Encoding.UTF8, "application/json"),
         Headers = {
-            { "Authorization", "Bearer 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" },
+            { "Authorization", apiKey }, //pretty sure is the important one
         }
     };
 
     HttpResponseContent? response = HttpRequestHandler.MakeApiRequest(requestMessage);
+
 
     if (response is not null)
     {
         JsonNode? jsonResponse = HttpRequestHandler.ParseJsonResponse(response.ContentAsString());
         if (jsonResponse is not null)
         {
-            
             string? aiString = jsonResponse["choices"]?[jsonResponse["choices"]!.AsArray().Count -1]?["message"]?["content"]?.ToString();
             if (aiString is not null)
             {
